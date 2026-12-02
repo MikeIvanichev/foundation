@@ -1,5 +1,6 @@
 use std::collections::BTreeMap;
 
+use proc_macro2::Ident;
 use proc_macro2::Span;
 use quote::quote;
 use serde_derive_internals::Ctxt;
@@ -24,7 +25,8 @@ pub(crate) fn derive_foundation_config_impl(input: DeriveInput) -> DeriveOutput 
     let (impl_generics, ty_generics, where_clause) = generics.split_for_impl();
     let mut errors = Vec::new();
     let cx = Ctxt::new();
-    let parsed = ast::Container::from_ast(&cx, &input, Derive::Deserialize);
+    let private = Ident::new("__private", Span::call_site());
+    let parsed = ast::Container::from_ast(&cx, &input, Derive::Deserialize, &private);
     if let Err(error) = cx.check() {
         errors.push(error);
     }
@@ -75,7 +77,7 @@ pub(crate) fn derive_foundation_config_impl(input: DeriveInput) -> DeriveOutput 
         }
 
         let field_name = field_ident.to_string();
-        let key = field.attrs.name().deserialize_name().to_owned();
+        let key = field.attrs.name().deserialize_name().value.clone();
         let type_info = classify_type(field.ty);
         let nested_config_ty = nested_config_type(field.ty, type_info);
         let flatten = field.attrs.flatten();

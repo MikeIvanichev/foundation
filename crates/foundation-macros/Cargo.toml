@@ -19,7 +19,7 @@ syn.workspace = true
 [dev-dependencies]
 foundation-types.workspace = true
 serde-saphyr.workspace = true
-trybuild = "1.0.114"
+trybuild = "1.0.126"
 uuid.workspace = true
 
 [lints]
